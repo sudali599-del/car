@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>ESP8266 WiFi Car Control</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body { text-align:center; font-family:Arial; background:#f0f0f0; }
+    button { width:80px; height:80px; font-size:30px; margin:10px; }
+  </style>
+</head>
+<body>
+
+<h2>🚗 ESP8266 WiFi Car Control</h2>
+
+<button onmousedown="sendCmd('forward')" onmouseup="sendCmd('stop')">⬆ Forward</button><br>
+<button onmousedown="sendCmd('left')" onmouseup="sendCmd('stop')">⬅ Left</button>
+<button onclick="sendCmd('stop')">⏹ Stop</button>
+<button onmousedown="sendCmd('right')" onmouseup="sendCmd('stop')">➡ Right</button><br>
+<button onmousedown="sendCmd('backward')" onmouseup="sendCmd('stop')">⬇ Backward</button>
+
+<h3>⚡ Speed</h3>
+<input type="range" min="200" max="1023" value="800"
+       oninput="setSpeed(this.value)">
+
+<h3>📡 Sensors</h3>
+Distance: <span id="distance">--</span><br>
+PIR: <span id="pir">--</span><br>
+Gas: <span id="gas">--</span>
+
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+
+<script>
+  // 🔥 FIREBASE CONFIG — REPLACE WITH YOUR OWN
+  var firebaseConfig = {
+    databaseURL: "https://esp8266-wifi-car-default-rtdb.firebaseio.com/"
+  };
+  firebase.initializeApp(firebaseConfig);
+
+  var db = firebase.database();
+
+  function sendCmd(cmd) {
+    db.ref("command").set(cmd);
+  }
+
+  function setSpeed(val) {
+    db.ref("speed").set(parseInt(val));
+  }
+
+  function updateSensors() {
+    db.ref("sensor").once("value").then(snap => {
+      var s = snap.val();
+      document.getElementById("distance").innerText = s.distance;
+      document.getElementById("pir").innerText = s.pir;
+      document.getElementById("gas").innerText = s.gas;
+    });
+  }
+
+  setInterval(updateSensors, 1000);
+</script>
+
+</body>
+</html>
